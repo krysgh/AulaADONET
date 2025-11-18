@@ -18,6 +18,8 @@ namespace AulaADONET.model
 
         public List<Telefone> Telefones { get; private set; } = new List<Telefone>();
 
+        public List<Endereco> Enderecos { get; private set; } = new List<Endereco>();
+
         public Pessoa(string nome, string cpf, DateOnly dataNascimento)
         {
             Nome = nome;
@@ -35,6 +37,11 @@ namespace AulaADONET.model
             this.Telefones.Add(telefone);
         }
 
+        public void SetEnderecos(Endereco endereco)
+        {
+            this.Enderecos.Add(endereco);
+        }
+
         public override string? ToString()
         {
             var pessoa = $"Id: {this.Id}\n" +
@@ -42,14 +49,22 @@ namespace AulaADONET.model
                 $"Cpf: {this.Cpf}\n" +
                 $"Data de nascimento: {this.DataNascimento}\n";
 
-            int contador = 1;
+            int contadorTelefones = 1;
             if (Telefones.Any())
             foreach (Telefone t in Telefones)
             {
                 
-                pessoa += $"Telefone {contador}: {t}\n";
-                    contador++;
+                pessoa += $"Telefone {contadorTelefones}: {t}\n";
+                contadorTelefones++;
             }
+
+            int contadorEnderecos = 1;
+            if(Enderecos.Any())
+                foreach(Endereco e in Enderecos)
+                {
+                    pessoa += $"Endereço {contadorEnderecos}: {e}\n";
+                    contadorEnderecos++;
+                }
                 return pessoa;
         }
 
