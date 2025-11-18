@@ -37,17 +37,20 @@ namespace AulaADONET.model
 
         public override string? ToString()
         {
-            var pessoa = $"Id: {Id}\n" +
-                $"Nome: {Nome}\n" +
-                $"Cpf: {Cpf}\n" +
-                $"Data de nascimento: {DataNascimento}\n";
+            var pessoa = $"Id: {this.Id}\n" +
+                $"Nome: {this.Nome}\n" +
+                $"Cpf: {this.Cpf}\n" +
+                $"Data de nascimento: {this.DataNascimento}\n";
 
+            int contador = 1;
+            if (Telefones.Any())
             foreach (Telefone t in Telefones)
             {
-                int contador = 1;
-                pessoa += $"Telefone {contador++}: {t}\n";
+                
+                pessoa += $"Telefone {contador}: {t}\n";
+                    contador++;
             }
-            return pessoa;
+                return pessoa;
         }
 
     }

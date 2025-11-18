@@ -8,7 +8,7 @@ var connection = new SqlConnection(DBConnection.GetConnectionString());
 SqlCommand command;
 
 
-#region insert
+#region insertPessoaTelefone
 /*
 connection.Open();
 
@@ -39,31 +39,76 @@ connection.Close();
 */
 #endregion
 
+#region insertTelefone
+/*
+connection.Open();
+
+var telefone = new Telefone("16", "991823456", "Fixo", 3);
+var sqlInsertTelefones = "INSERT INTO TELEFONES (ddd,numero,tipo,pessoaId) VALUES (@Ddd,@Numero,@Tipo,@PessoaId);";
+
+command = new SqlCommand(sqlInsertTelefones, connection);
+command.Parameters.AddWithValue("@Ddd", telefone.Ddd);
+command.Parameters.AddWithValue("@Numero", telefone.Numero);
+command.Parameters.AddWithValue("@Tipo", telefone.Tipo);
+command.Parameters.AddWithValue("@PessoaId", telefone.PessoasId);
+
+command.ExecuteNonQuery();
+
+connection.Close();
+*/
+#endregion
 
 #region select
+
+List<Pessoa> pessoas = [];
+
 connection.Open();
+
 var sqlSelectPessoas = "SELECT p.id,p.nome,p.cpf,p.dataNascimento," +
-                              "t.ddd,t.numero,t.tipo " +
+                               "t.ddd,t.numero,t.tipo " +
                        "FROM Pessoas p " +
-                       "RIGHT JOIN Telefones t ON p.id = t.pessoaId;";
+                       "LEFT JOIN Telefones t " +
+                       "ON p.id = t.pessoaId ";
 
 command = new SqlCommand(sqlSelectPessoas, connection);
-
 var reader = command.ExecuteReader();
 
 while (reader.Read())
 {
+    int id = reader.GetInt32(0);
 
-    var pessoaLida = new Pessoa(
-        reader.GetString(1),
-        reader.GetString(2),
-        DateOnly.FromDateTime(reader.GetDateTime(3))
-        );
-    pessoaLida.SetId(reader.GetInt32(0));
-    pessoaLida.SetTelefones(new Telefone(reader.GetString(4),reader.GetString(5),reader.GetString(6),reader.GetInt32(0)));
-    Console.WriteLine(pessoaLida);
+    var pessoaExistente = pessoas.FirstOrDefault(p => p.Id == id);
 
+    if (pessoaExistente is null)
+    {
+        var nome = reader.GetString(1);
+        var cpf = reader.GetString(2);
+        var dataNascimento = DateOnly.FromDateTime(reader.GetDateTime(3));
+
+        pessoaExistente = new Pessoa(nome, cpf, dataNascimento);
+        pessoaExistente.SetId(id);
+
+        pessoas.Add(pessoaExistente);
+    }
+
+    if (!reader.IsDBNull(4))
+    {
+        var ddd = reader.GetString(4);
+        var numero = reader.GetString(5);
+        var tipo = reader.GetString(6);
+
+        var telefone = new Telefone(ddd, numero, tipo, id);
+
+        pessoaExistente.SetTelefones(telefone);
+    }
 }
+
+foreach (var p in pessoas)
+{
+    Console.WriteLine(p);
+    Console.WriteLine("------------");
+}
+
 
 reader.Close();
 connection.Close();
